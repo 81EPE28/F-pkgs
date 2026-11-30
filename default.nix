@@ -14,6 +14,7 @@ let
 in
 {
   inherit tccCompiler tccLibs bootMusl;
+  dash = pkgs.pkgsStatic.dash;
   sbase = mkTccPkg {
     pname = "sbase";
     version = "0-unstable-2025-09-19";
@@ -36,5 +37,9 @@ in
     tinyccCompiler = tccCompiler;
     tinyccLibs = tccLibs;
     inherit bootMusl;
+  };
+  samurai = import ./pkgs/samurai.nix {
+    inherit mkTccPkg;
+    inherit (pkgs) fetchgit;
   };
 }
