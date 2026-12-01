@@ -10,7 +10,7 @@
   version,
   src,
   static ? true,
-  makeCmd ? (if make != null then "${make}/bin/make" else "make"),
+  makeCmd ? (if make != null then (if builtins.pathExists "${make}/bin/pdpmake" then "${make}/bin/pdpmake" else "${make}/bin/make") else "make"),
   configureCmd ? null,
   extraMakeFlags ? [ ],
 }:
