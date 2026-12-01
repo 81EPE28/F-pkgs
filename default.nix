@@ -12,15 +12,19 @@ let
       import sources.nixpkgs { inherit system; };
 
   bootOverride = builtins.getEnv "LON_OVERRIDE_f_bootstrap";
+  parentDir = builtins.toString ./..;
+  hasLocalBootstrap =
+    parentDir != "/nix/store" && builtins.pathExists ../F-bootstrap/default.nix;
+
   bootSrcPath =
     if bootstrap != null then
       bootstrap
     else if bootOverride != "" then
       builtins.path { path = bootOverride; name = "f-bootstrap-override"; }
-    else if builtins.pathExists ../F-bootstrap/default.nix then
-      ../F-bootstrap
     else if sources ? f_bootstrap then
       sources.f_bootstrap
+    else if hasLocalBootstrap then
+      ../F-bootstrap
     else
       throw "F-pkgs cannot locate F-bootstrap (set LON_OVERRIDE_f_bootstrap or place ../F-bootstrap)";
 
