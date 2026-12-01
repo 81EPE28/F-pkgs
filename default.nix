@@ -14,7 +14,10 @@ let
 in
 {
   inherit tccCompiler tccLibs bootMusl;
-  dash = pkgs.pkgsStatic.dash;
+  dash = pkgs.pkgsStatic.dash.overrideAttrs (old: {
+    configureFlags = builtins.filter (f: f != "--with-libedit") (old.configureFlags or [ ]);
+    buildInputs = builtins.filter (x: (x.pname or "") != "libedit") (old.buildInputs or [ ]);
+  });
   sbase = mkTccPkg {
     pname = "sbase";
     version = "0-unstable-2025-09-19";
@@ -33,10 +36,8 @@ in
     inherit (pkgs) fetchgit;
   };
   cproc = import ./pkgs/cproc.nix {
-    inherit (pkgs) stdenvNoCC fetchgit gnumake;
-    tinyccCompiler = tccCompiler;
-    tinyccLibs = tccLibs;
-    inherit bootMusl;
+    inherit mkTccPkg;
+    inherit (pkgs) fetchgit;
   };
   samurai = import ./pkgs/samurai.nix {
     inherit mkTccPkg;
