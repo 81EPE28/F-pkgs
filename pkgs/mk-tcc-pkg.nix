@@ -9,8 +9,12 @@
   pname,
   version,
   src,
+  static ? true,
   extraMakeFlags ? [ ],
 }:
+let
+  linkFlag = if static then "-static " else "";
+in
 stdenvNoCC.mkDerivation {
   inherit pname version src;
 
@@ -18,18 +22,18 @@ stdenvNoCC.mkDerivation {
 
   buildPhase = ''
     mkdir -p "$TMPDIR/bin"
-    cat <<WRAP > "$TMPDIR/bin/tcc-static"
+    cat <<WRAP > "$TMPDIR/bin/tcc-cc"
 #!/bin/sh
-exec "${tinyccCompiler}/bin/tcc" -static -B"${tinyccLibs}/lib" -I"${bootMusl}/include" -L"${bootMusl}/lib" "\$@"
+exec "${tinyccCompiler}/bin/tcc" ${linkFlag}-B"${tinyccLibs}/lib" -I"${bootMusl}/include" -L"${bootMusl}/lib" "\$@"
 WRAP
-    chmod +x "$TMPDIR/bin/tcc-static"
+    chmod +x "$TMPDIR/bin/tcc-cc"
     make \
-      CC="$TMPDIR/bin/tcc-static" \
-      LD="$TMPDIR/bin/tcc-static" \
+      CC="$TMPDIR/bin/tcc-cc" \
+      LD="$TMPDIR/bin/tcc-cc" \
       AR="${tinyccCompiler}/bin/tcc -ar" \
       RANLIB=true \
       CFLAGS="-std=c99 -Wall -pedantic -Os" \
-      LDFLAGS="-static -B${tinyccLibs}/lib -L${bootMusl}/lib" \
+      LDFLAGS="${linkFlag}-B${tinyccLibs}/lib -L${bootMusl}/lib" \
       ${builtins.concatStringsSep " " extraMakeFlags}
   '';
 
