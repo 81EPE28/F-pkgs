@@ -1,16 +1,18 @@
 {
   pkgs ? null,
+  system ? "x86_64-linux",
 }:
 let
   nixPkgs =
     if pkgs != null then
       pkgs
     else
-      import (import ./lon.nix).nixpkgs { system = "x86_64-linux"; };
+      import (import ./lon.nix).nixpkgs { inherit system; };
   tccCompiler = nixPkgs.minimal-bootstrap.tinycc-musl.compiler;
   tccLibs = nixPkgs.minimal-bootstrap.tinycc-musl.libs;
   bootMusl = nixPkgs.minimal-bootstrap.musl;
   mkTccPkg = import ./pkgs/mk-tcc-pkg.nix {
+    inherit system;
     tinyccCompiler = tccCompiler;
     tinyccLibs = tccLibs;
     bootMusl = bootMusl;

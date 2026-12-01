@@ -1,18 +1,26 @@
 {
-  description = "F-pkgs: minimalist static musl package polyrepo for F-nix";
+  description = "F-pkgs: minimal packages built with tinycc-musl and musl";
 
   outputs =
     { self }:
     let
-      sources = import ./lon.nix;
-      lib = import (sources.nixpkgs + "/lib");
-      systems = [
-        "x86_64-linux"
-        "aarch64-linux"
-      ];
-      forAllSystems = f: lib.genAttrs systems (system: f (import sources.nixpkgs { inherit system; }));
+      lon = import ./lon.nix;
+      pkgsBySystem = system: import lon.nixpkgs { inherit system; };
+      fPkgsFor = system: import ./default.nix {
+        inherit system;
+        pkgs = pkgsBySystem system;
+      };
+      forAllSystems = f: builtins.listToAttrs (map (system: {
+        name = system;
+        value = f system;
+      }) [ "x86_64-linux" "aarch64-linux" ]);
     in
     {
-      packages = forAllSystems (pkgs: import ./default.nix { inherit pkgs; });
+      packages = forAllSystems (system:
+        let fp = fPkgsFor system; in {
+          default = fp.dash;
+          inherit (fp) sbase ubase qbe cproc samurai dash tccCompiler tccLibs bootMusl;
+        }
+      );
     };
 }
