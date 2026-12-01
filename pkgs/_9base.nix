@@ -9,6 +9,6 @@ mkTccPkg {
   extraMakeFlags = [
     "PREFIX=$out"
     "MANPREFIX=$out/share/man"
-    "CFLAGS=\"-std=c99 -Os -I. -Ilib9 -Ilib9/sec -DPLAN9PORT\""
+    "CFLAGS=\"-c -std=c99 -Os -I. -Ilib9 -Ilib9/sec -DPLAN9PORT\""
   ];
 }
