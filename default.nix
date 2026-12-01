@@ -22,7 +22,7 @@ let
 in
 {
   inherit tccCompiler tccLibs bootMusl pdpmake mkTccPkg sbase;
-  ninebase = import ./pkgs/ninebase.nix { mkTccPkg = mkTccPkgWithSbase; };
+  ninebase = import ./pkgs/_9base.nix { mkTccPkg = mkTccPkgWithSbase; };
   ubase = import ./pkgs/ubase.nix { mkTccPkg = mkTccPkgWithSbase; };
   qbe = import ./pkgs/qbe.nix { mkTccPkg = mkTccPkgWithSbase; };
   cproc = import ./pkgs/cproc.nix { mkTccPkg = mkTccPkgWithSbase; };
