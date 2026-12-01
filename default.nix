@@ -14,7 +14,7 @@ let
   bootMusl = boot.musl;
   mesccExtra = boot.mescc-tools-extra;
   kaemPkg = boot.kaem;
-  pdpmake = import ./pkgs/pdpmake.nix { inherit system bootMusl mesccExtra; tinyccCompiler = tccCompiler; tinyccLibs = tccLibs; };
+  pdpmake = import ./pkgs/pdpmake.nix { inherit system bootMusl; tinyccCompiler = tccCompiler; tinyccLibs = tccLibs; };
   buildTools = [ mesccExtra kaemPkg pdpmake ];
   mkTccPkg = import ./pkgs/mk-tcc-pkg.nix { inherit system buildTools bootMusl; tinyccCompiler = tccCompiler; tinyccLibs = tccLibs; };
   sbase = import ./pkgs/sbase.nix { inherit mkTccPkg; };
