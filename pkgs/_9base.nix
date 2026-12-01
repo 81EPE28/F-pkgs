@@ -27,11 +27,13 @@ H
 #define BLKGETSIZE64 0x80081272
 #endif
 H
-    sed 's|^CFLAGS.*|CFLAGS += -c -I. -I.. -I../include -I../lib9 -I../lib9/sec -DPLAN9PORT|' config.mk > config.mk.new
-    rm config.mk
-    cat config.mk.new > config.mk
-    rm config.mk.new
+    cat <<'M' > run-make.sh
+#!/bin/sh
+exec make "$@" 'CFLAGS=-c -std=c99 -Os -I. -I.. -Iinclude -I../include -Ilib9 -I../lib9 -Ilib9/sec -I../lib9/sec -DPLAN9PORT'
+M
+    chmod 755 run-make.sh
   '';
+  makeCmd = "./run-make.sh";
   extraMakeFlags = [
     "PREFIX=$out"
     "MANPREFIX=$out/share/man"
