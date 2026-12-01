@@ -2,7 +2,8 @@
   tinyccCompiler,
   tinyccLibs,
   bootMusl,
-  system ? builtins.currentSystem,
+  buildTools ? [ ],
+  system ? "x86_64-linux",
   builderBin ? "/bin/sh",
 }:
 {
@@ -16,6 +17,7 @@
 }:
 let
   linkFlag = if static then "-static " else "";
+  toolBinPaths = map (t: "${t}/bin") ([ tinyccCompiler bootMusl ] ++ buildTools);
 in
 builtins.derivation {
   name = "${pname}-${version}";
@@ -25,6 +27,7 @@ builtins.derivation {
     "-c"
     ''
       set -e
+      export PATH="$PWD/work/bin:${builtins.concatStringsSep ":" toolBinPaths}"
       work="$PWD/work"
       mkdir -p "$work/bin" "$work/src" "$out"
       cat <<WRAP > "$work/bin/cc"
@@ -32,7 +35,6 @@ builtins.derivation {
 exec "${tinyccCompiler}/bin/tcc" ${linkFlag}-B"${tinyccLibs}/lib" -I"${bootMusl}/include" -L"${bootMusl}/lib" "\$@"
 WRAP
       chmod +x "$work/bin/cc"
-      export PATH="$work/bin:${tinyccCompiler}/bin:${bootMusl}/bin:$PATH"
       export CC="$work/bin/cc"
       export LD="$work/bin/cc"
       export AR="${tinyccCompiler}/bin/tcc -ar"

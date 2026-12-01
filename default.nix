@@ -11,11 +11,16 @@ let
   tccCompiler = nixPkgs.minimal-bootstrap.tinycc-musl.compiler;
   tccLibs = nixPkgs.minimal-bootstrap.tinycc-musl.libs;
   bootMusl = nixPkgs.minimal-bootstrap.musl;
+  buildTools = with nixPkgs.minimal-bootstrap; [
+    coreutils-musl
+    gnumake-musl
+    gnutar-musl
+    gzip
+    bzip2
+    xz
+  ];
   mkTccPkg = import ./pkgs/mk-tcc-pkg.nix {
-    inherit system;
-    tinyccCompiler = tccCompiler;
-    tinyccLibs = tccLibs;
-    bootMusl = bootMusl;
+    inherit system tccCompiler tccLibs bootMusl buildTools;
   };
 in
 {
