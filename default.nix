@@ -14,7 +14,7 @@ let
   bootOverride = builtins.getEnv "LON_OVERRIDE_f_bootstrap";
   parentDir = builtins.toString ./..;
   hasLocalBootstrap =
-    parentDir != "/nix/store" && builtins.pathExists ../F-bootstrap/default.nix;
+    parentDir != "/nix/store" && builtins.pathExists ../KISS-bootstrap/default.nix;
 
   bootSrcPath =
     if bootstrap != null then
@@ -24,16 +24,15 @@ let
     else if sources ? f_bootstrap then
       sources.f_bootstrap
     else if hasLocalBootstrap then
-      ../F-bootstrap
+      ../KISS-bootstrap
     else
-      throw "F-pkgs cannot locate F-bootstrap (set LON_OVERRIDE_f_bootstrap or place ../F-bootstrap)";
+      throw "F-pkgs cannot locate F-bootstrap (set LON_OVERRIDE_f_bootstrap or place ../KISS-bootstrap)";
 
   bootScope =
     if builtins.isAttrs bootSrcPath && bootSrcPath ? bootSrc then
       bootSrcPath
     else
       import bootSrcPath {
-        pkgs = nixPkgs;
         inherit system;
       };
 
