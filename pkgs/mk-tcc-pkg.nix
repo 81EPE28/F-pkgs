@@ -39,7 +39,7 @@ builtins.derivation {
       printf '%s\n' '#!/bin/sh' 'exec ${tccBase} "$@"' > "$work/bin/cc"
       printf '#!/bin/sh\nexit 0\n' > "$work/bin/ranlib"
       chmod 755 "$work/bin/cc" "$work/bin/ranlib"
-      for s in ln cp copy_tree find sed; do
+      for s in ln cp copy_tree find sed dirname; do
         ${tccBase} "${shimDir}/$s.c" -o "$work/bin/$s"
       done
       export CC="$work/bin/cc"
