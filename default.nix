@@ -39,4 +39,8 @@ in
     inherit mkTccPkg;
     inherit (pkgs) fetchgit;
   };
+  dash = import ./pkgs/dash.nix {
+    inherit mkTccPkg;
+    inherit (pkgs) fetchurl;
+  };
 }
