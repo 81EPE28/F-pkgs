@@ -15,6 +15,10 @@ let
     coreutils-musl
     gnumake-musl
     gnutar-musl
+    gnused
+    gawk
+    findutils
+    gnugrep
     gzip
     bzip2
     xz
