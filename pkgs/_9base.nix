@@ -28,9 +28,9 @@ H
 #endif
 H
     { cat config.mk; printf '\nCFLAGS += -c -I. -I.. -I../include -I../lib9 -I../lib9/sec -DPLAN9PORT\n'; } > config.mk.new
-    rm -f config.mk
+    rm config.mk
     cat config.mk.new > config.mk
-    rm -f config.mk.new
+    rm config.mk.new
   '';
   extraMakeFlags = [
     "PREFIX=$out"
