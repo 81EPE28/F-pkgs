@@ -20,7 +20,10 @@ let
     xz
   ];
   mkTccPkg = import ./pkgs/mk-tcc-pkg.nix {
-    inherit system tccCompiler tccLibs bootMusl buildTools;
+    inherit system buildTools;
+    tinyccCompiler = tccCompiler;
+    tinyccLibs = tccLibs;
+    bootMusl = bootMusl;
   };
 in
 {
