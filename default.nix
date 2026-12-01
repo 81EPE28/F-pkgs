@@ -14,8 +14,7 @@ let
   bootMusl = boot.musl;
   mesccExtra = boot.mescc-tools-extra;
   kaemPkg = boot.kaem;
-  makePkg = boot.gnumake-musl;
-  buildTools = [ mesccExtra kaemPkg makePkg ];
+  buildTools = [ mesccExtra kaemPkg ];
   mkTccPkg = import ./pkgs/mk-tcc-pkg.nix { inherit system buildTools bootMusl; tinyccCompiler = tccCompiler; tinyccLibs = tccLibs; };
   sbase = import ./pkgs/sbase.nix { inherit mkTccPkg; };
   mkTccPkgWithSbase = import ./pkgs/mk-tcc-pkg.nix { inherit system buildTools bootMusl; tinyccCompiler = tccCompiler; tinyccLibs = tccLibs; sbasePkg = sbase; };
