@@ -11,7 +11,9 @@ let
   tccLibs = nixPkgs.minimal-bootstrap.tinycc-musl.libs;
   bootMusl = nixPkgs.minimal-bootstrap.musl;
   mkTccPkg = import ./pkgs/mk-tcc-pkg.nix {
-    inherit tccCompiler tccLibs bootMusl;
+    tinyccCompiler = tccCompiler;
+    tinyccLibs = tccLibs;
+    bootMusl = bootMusl;
   };
 in
 {
