@@ -6,7 +6,7 @@ let
   tccLibs = pkgs.minimal-bootstrap.tinycc-musl.libs;
   bootMusl = pkgs.minimal-bootstrap.musl;
   mkTccPkg = import ./pkgs/mk-tcc-pkg.nix {
-    inherit (pkgs) stdenvNoCC gnumake;
+    inherit (pkgs) stdenvNoCC;
     tinyccCompiler = tccCompiler;
     tinyccLibs = tccLibs;
     inherit bootMusl;
@@ -14,10 +14,18 @@ let
 in
 {
   inherit tccCompiler tccLibs bootMusl;
-  dash = pkgs.pkgsStatic.dash.overrideAttrs (old: {
-    configureFlags = builtins.filter (f: f != "--with-libedit") (old.configureFlags or [ ]);
-    buildInputs = builtins.filter (x: (x.pname or "") != "libedit") (old.buildInputs or [ ]);
-  });
+  dash = mkTccPkg {
+    pname = "dash";
+    version = "0.5.13.5";
+    src = pkgs.fetchurl {
+      url = "http://gondor.apana.org.au/~herbert/dash/files/dash-0.5.13.5.tar.gz";
+      hash = "sha256-QAkBAaKkkfE+kB09SOkEFPJmNGKLm//zX/VANjwien0=";
+    };
+    configureCmd = ''
+      ./configure --prefix="$out" --without-libedit
+    '';
+    extraMakeFlags = [ "PREFIX=$out" ];
+  };
   sbase = mkTccPkg {
     pname = "sbase";
     version = "0-unstable-2025-09-19";
