@@ -1,9 +1,11 @@
 {
-  stdenvNoCC,
+  stdenvNoCC ? null,
   make ? null,
   tinyccCompiler,
   tinyccLibs,
   bootMusl,
+  system ? builtins.currentSystem,
+  builderBin ? null,
 }:
 {
   pname,
@@ -28,18 +30,8 @@ WRAP
     export CC="tcc-cc"
     export LD="tcc-cc"
   '';
-in
-stdenvNoCC.mkDerivation {
-  inherit pname version src;
-
-  nativeBuildInputs = if make != null then [ make ] else [ ];
-
-  configurePhase = ''
+  buildScript = ''
     ${setupWrapper}${if configureCmd == null then "" else configureCmd}
-  '';
-
-  buildPhase = ''
-    ${setupWrapper}
     ${makeCmd} \
       CC="$TMPDIR/bin/tcc-cc" \
       LD="$TMPDIR/bin/tcc-cc" \
@@ -48,9 +40,60 @@ stdenvNoCC.mkDerivation {
       CFLAGS="-std=c99 -Wall -pedantic -Os" \
       LDFLAGS="${linkFlag}-B${tinyccLibs}/lib -L${bootMusl}/lib" \
       ${builtins.concatStringsSep " " extraMakeFlags}
-  '';
-
-  installPhase = ''
     ${makeCmd} PREFIX="$out" install
   '';
-}
+in
+if builderBin != null then
+  builtins.derivation {
+    name = "${pname}-${version}";
+    inherit system src;
+    builder = builderBin;
+    args = [
+      "-c"
+      ''
+        TMPDIR="$(mktemp -d)"
+        export TMPDIR
+        ${if make != null then "export PATH=\"${make}/bin:\$PATH\"" else ""}
+        mkdir -p "$TMPDIR/src"
+        if [ -d "$src" ]; then
+          cp -r "$src"/. "$TMPDIR/src/"
+        else
+          case "$src" in
+            *.tar.gz|*.tgz) tar -xzf "$src" -C "$TMPDIR/src" --strip-components=1 ;;
+            *.tar.xz|*.txz) tar -xJf "$src" -C "$TMPDIR/src" --strip-components=1 ;;
+            *.tar.bz2|*.tbz2) tar -xjf "$src" -C "$TMPDIR/src" --strip-components=1 ;;
+            *.tar) tar -xf "$src" -C "$TMPDIR/src" --strip-components=1 ;;
+            *) cp "$src" "$TMPDIR/src/" ;;
+          esac
+        fi
+        cd "$TMPDIR/src"
+        ${buildScript}
+      ''
+    ];
+  }
+else
+  stdenvNoCC.mkDerivation {
+    inherit pname version src;
+
+    nativeBuildInputs = if make != null then [ make ] else [ ];
+
+    configurePhase = ''
+      ${setupWrapper}${if configureCmd == null then "" else configureCmd}
+    '';
+
+    buildPhase = ''
+      ${setupWrapper}
+      ${makeCmd} \
+        CC="$TMPDIR/bin/tcc-cc" \
+        LD="$TMPDIR/bin/tcc-cc" \
+        AR="${tinyccCompiler}/bin/tcc -ar" \
+        RANLIB=true \
+        CFLAGS="-std=c99 -Wall -pedantic -Os" \
+        LDFLAGS="${linkFlag}-B${tinyccLibs}/lib -L${bootMusl}/lib" \
+        ${builtins.concatStringsSep " " extraMakeFlags}
+    '';
+
+    installPhase = ''
+      ${makeCmd} PREFIX="$out" install
+    '';
+  }
