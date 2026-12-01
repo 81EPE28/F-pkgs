@@ -7,9 +7,9 @@
       "owner": "81EPE28",
       "repo": "F-bootstrap",
       "branch": "main",
-      "revision": "fcddfc903524e476133ab21672cae4061951c163",
-      "url": "https://github.com/81EPE28/F-bootstrap/archive/fcddfc903524e476133ab21672cae4061951c163.tar.gz",
-      "hash": "sha256-BV35Z5pw5dy5mRWIJwtj8ohaRsy3OJwAMFPhJwG1UF8="
+      "revision": "df30735dd14b5568dc98c7c94f43b741ab14792c",
+      "url": "https://github.com/81EPE28/F-bootstrap/archive/df30735dd14b5568dc98c7c94f43b741ab14792c.tar.gz",
+      "hash": "sha256-G0tfjqid58RzBsR4IDzmz6FY/CaZ4QpkACO2AJrvau4="
     },
     "nixpkgs": {
       "type": "GitHub",
