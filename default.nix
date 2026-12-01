@@ -14,18 +14,6 @@ let
 in
 {
   inherit tccCompiler tccLibs bootMusl;
-  dash = mkTccPkg {
-    pname = "dash";
-    version = "0.5.13.5";
-    src = pkgs.fetchurl {
-      url = "http://gondor.apana.org.au/~herbert/dash/files/dash-0.5.13.5.tar.gz";
-      hash = "sha256-QAkBAaKkkfE+kB09SOkEFPJmNGKLm//zX/VANjwien0=";
-    };
-    configureCmd = ''
-      ./configure --prefix="$out" --without-libedit
-    '';
-    extraMakeFlags = [ "PREFIX=$out" ];
-  };
   sbase = mkTccPkg {
     pname = "sbase";
     version = "0-unstable-2025-09-19";
