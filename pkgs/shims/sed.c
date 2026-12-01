@@ -23,6 +23,14 @@ static void process_stream(FILE *fp, const char *pat, const char *repl, int glob
   ssize_t nread;
   size_t plen = strlen(pat);
   while ((nread = getline(&line, &cap, fp)) != -1) {
+    size_t llen = (size_t)nread;
+    int has_nl = (llen > 0 && line[llen - 1] == '\n');
+    size_t body_len = has_nl ? llen - 1 : llen;
+    if (strcmp(pat, ".*") == 0) {
+      emit_repl(repl, line, body_len);
+      if (has_nl) putchar('\n');
+      continue;
+    }
     char *p = line;
     while (plen > 0 && *p) {
       char *hit = strstr(p, pat);
