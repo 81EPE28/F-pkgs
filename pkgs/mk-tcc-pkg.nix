@@ -3,8 +3,10 @@
   tinyccLibs,
   bootMusl,
   buildTools ? [ ],
+  sbasePkg ? null,
+  shPkg ? null,
+  builderBin ? (if shPkg != null then "${shPkg}/bin/sh" else "/bin/sh"),
   system ? "x86_64-linux",
-  builderBin ? "/bin/sh",
 }:
 {
   pname,
@@ -17,7 +19,10 @@
 }:
 let
   linkFlag = if static then "-static " else "";
-  toolBinPaths = map (t: "${t}/bin") ([ tinyccCompiler bootMusl ] ++ buildTools);
+  baseBins = if sbasePkg != null then [ "${sbasePkg}/bin" ] else [ ];
+  toolBinPaths = map (t: "${t}/bin") (baseBins ++ [ tinyccCompiler bootMusl ] ++ buildTools);
+  shimDir = ./shims;
+  tccBase = "${tinyccCompiler}/bin/tcc ${linkFlag}-B${tinyccLibs}/lib -I${bootMusl}/include -L${bootMusl}/lib";
 in
 builtins.derivation {
   name = "${pname}-${version}";
@@ -27,22 +32,23 @@ builtins.derivation {
     "-c"
     ''
       set -e
-      export PATH="$PWD/work/bin:${builtins.concatStringsSep ":" toolBinPaths}"
       work="$PWD/work"
+      export PATH="$work/bin:${builtins.concatStringsSep ":" toolBinPaths}"
       mkdir -p "$work/bin" "$work/src" "$out"
-      ln -sf /bin/sh "$work/bin/sh"
-      cat <<WRAP > "$work/bin/cc"
-#!/bin/sh
-exec "${tinyccCompiler}/bin/tcc" ${linkFlag}-B"${tinyccLibs}/lib" -I"${bootMusl}/include" -L"${bootMusl}/lib" "\$@"
-WRAP
-      chmod +x "$work/bin/cc"
+      cp "${builderBin}" "$work/bin/sh" && chmod 755 "$work/bin/sh"
+      printf '%s\n' '#!/bin/sh' 'exec ${tccBase} "$@"' > "$work/bin/cc"
+      printf '#!/bin/sh\nexit 0\n' > "$work/bin/ranlib"
+      chmod 755 "$work/bin/cc" "$work/bin/ranlib"
+      for s in ln cp copy_tree find sed; do
+        ${tccBase} "${shimDir}/$s.c" -o "$work/bin/$s"
+      done
       export CC="$work/bin/cc"
       export LD="$work/bin/cc"
       export AR="${tinyccCompiler}/bin/tcc -ar"
       export RANLIB=true
-      export SHELL=/bin/sh
+      export SHELL="${builderBin}"
       if [ -d "$src" ]; then
-        cp -r "$src"/. "$work/src/"
+        "$work/bin/copy_tree" "$src" "$work/src"
       else
         case "$src" in
           *.tar.gz|*.tgz) gzip -dc "$src" | tar -xf - -C "$work/src" ;;
@@ -52,16 +58,13 @@ WRAP
           *) cp "$src" "$work/src/" ;;
         esac
         for d in "$work/src"/*; do
-          if [ -d "$d" ]; then
-            mv "$d"/* "$work/src/" 2>/dev/null || true
-          fi
+          [ -d "$d" ] && mv "$d"/* "$work/src/" 2>/dev/null || true
         done
       fi
-      chmod -R u+w "$work"
       cd "$work/src"
       ${if configureCmd == null then "" else configureCmd}
-      ${makeCmd} SHELL=/bin/sh CC="$CC" LD="$LD" AR="$AR" RANLIB="$RANLIB" CFLAGS="-std=c99 -Os" LDFLAGS="${linkFlag}-B${tinyccLibs}/lib -L${bootMusl}/lib" ${builtins.concatStringsSep " " extraMakeFlags}
-      ${makeCmd} SHELL=/bin/sh PREFIX="$out" install
+      ${makeCmd} SHELL="${builderBin}" CC="$CC" LD="$LD" AR="$AR" RANLIB="$RANLIB" CFLAGS="-std=c99 -Os" LDFLAGS="${linkFlag}-B${tinyccLibs}/lib -L${bootMusl}/lib" ${builtins.concatStringsSep " " extraMakeFlags}
+      ${makeCmd} SHELL="${builderBin}" PREFIX="$out" install
     ''
   ];
 }
