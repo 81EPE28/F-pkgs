@@ -7,7 +7,6 @@ mkTccPkg {
     rev = "63916da7bd6d73d9a405ce83fc4ca34845667cce";
   };
   configureCmd = ''
-    chmod -R u+w .
     mkdir -p include/linux
     cat <<'H' > include/linux/hdreg.h
 #ifndef _LINUX_HDREG_H
@@ -28,7 +27,9 @@ H
 #define BLKGETSIZE64 0x80081272
 #endif
 H
-    printf '\nCFLAGS += -c -I. -I.. -I../include -I../lib9 -I../lib9/sec -DPLAN9PORT\n' >> config.mk
+    { cat config.mk; printf '\nCFLAGS += -c -I. -I.. -I../include -I../lib9 -I../lib9/sec -DPLAN9PORT\n'; } > config.mk.new
+    cat config.mk.new > config.mk
+    rm -f config.mk.new
   '';
   extraMakeFlags = [
     "PREFIX=$out"
