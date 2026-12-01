@@ -4,7 +4,7 @@ mkTccPkg {
   version = "6";
   src = builtins.fetchGit {
     url = "https://git.suckless.org/9base";
-    rev = "50b6039c576e56e0c2501be7e9f160cb27bb7c5d";
+    rev = "63916da7bd6d73d9a405ce83fc4ca34845667cce";
   };
   extraMakeFlags = [ "PREFIX=$out" "MANPREFIX=$out/share/man" ];
 }
