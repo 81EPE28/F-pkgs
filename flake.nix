@@ -19,7 +19,7 @@
       packages = forAllSystems (system:
         let fp = fPkgsFor system; in {
           default = fp.dash;
-          inherit (fp) sbase ubase qbe cproc samurai dash tccCompiler tccLibs bootMusl;
+          inherit (fp) sbase ubase qbe cproc samurai tccCompiler tccLibs bootMusl;
         }
       );
     };
