@@ -1,17 +1,44 @@
 {
   pkgs ? null,
+  bootstrap ? null,
   system ? "x86_64-linux",
 }:
 let
+  sources = import ./lon.nix;
   nixPkgs =
     if pkgs != null then
       pkgs
     else
-      import (import ./lon.nix).nixpkgs { inherit system; };
-  tccCompiler = nixPkgs.minimal-bootstrap.tinycc-musl.compiler;
-  tccLibs = nixPkgs.minimal-bootstrap.tinycc-musl.libs;
-  bootMusl = nixPkgs.minimal-bootstrap.musl;
-  buildTools = with nixPkgs.minimal-bootstrap; [
+      import sources.nixpkgs { inherit system; };
+
+  bootOverride = builtins.getEnv "LON_OVERRIDE_f_bootstrap";
+  bootSrcPath =
+    if bootstrap != null then
+      bootstrap
+    else if bootOverride != "" then
+      builtins.path { path = bootOverride; name = "f-bootstrap-override"; }
+    else if builtins.pathExists ../F-bootstrap/default.nix then
+      ../F-bootstrap
+    else if sources ? f_bootstrap then
+      sources.f_bootstrap
+    else
+      throw "F-pkgs cannot locate F-bootstrap (set LON_OVERRIDE_f_bootstrap or place ../F-bootstrap)";
+
+  bootScope =
+    if builtins.isAttrs bootSrcPath && bootSrcPath ? bootSrc then
+      bootSrcPath
+    else
+      import bootSrcPath {
+        pkgs = nixPkgs;
+        inherit system;
+      };
+
+  boot = bootScope.bootSrc;
+
+  tccCompiler = boot.tinycc-musl.compiler;
+  tccLibs = boot.tinycc-musl.libs;
+  bootMusl = boot.musl;
+  buildTools = with boot; [
     coreutils-musl
     gnumake-musl
     gnutar-musl

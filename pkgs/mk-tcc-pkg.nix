@@ -30,6 +30,7 @@ builtins.derivation {
       export PATH="$PWD/work/bin:${builtins.concatStringsSep ":" toolBinPaths}"
       work="$PWD/work"
       mkdir -p "$work/bin" "$work/src" "$out"
+      ln -sf /bin/sh "$work/bin/sh"
       cat <<WRAP > "$work/bin/cc"
 #!/bin/sh
 exec "${tinyccCompiler}/bin/tcc" ${linkFlag}-B"${tinyccLibs}/lib" -I"${bootMusl}/include" -L"${bootMusl}/lib" "\$@"
@@ -39,6 +40,7 @@ WRAP
       export LD="$work/bin/cc"
       export AR="${tinyccCompiler}/bin/tcc -ar"
       export RANLIB=true
+      export SHELL=/bin/sh
       if [ -d "$src" ]; then
         cp -r "$src"/. "$work/src/"
       else
@@ -55,10 +57,11 @@ WRAP
           fi
         done
       fi
+      chmod -R u+w "$work"
       cd "$work/src"
       ${if configureCmd == null then "" else configureCmd}
-      ${makeCmd} CC="$CC" LD="$LD" AR="$AR" RANLIB="$RANLIB" CFLAGS="-std=c99 -Os" LDFLAGS="${linkFlag}-B${tinyccLibs}/lib -L${bootMusl}/lib" ${builtins.concatStringsSep " " extraMakeFlags}
-      ${makeCmd} PREFIX="$out" install
+      ${makeCmd} SHELL=/bin/sh CC="$CC" LD="$LD" AR="$AR" RANLIB="$RANLIB" CFLAGS="-std=c99 -Os" LDFLAGS="${linkFlag}-B${tinyccLibs}/lib -L${bootMusl}/lib" ${builtins.concatStringsSep " " extraMakeFlags}
+      ${makeCmd} SHELL=/bin/sh PREFIX="$out" install
     ''
   ];
 }
