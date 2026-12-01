@@ -26,6 +26,6 @@ in
   qbe = import ./pkgs/qbe.nix { mkTccPkg = mkTccPkgWithSbase; };
   cproc = import ./pkgs/cproc.nix { mkTccPkg = mkTccPkgWithSbase; };
   samurai = import ./pkgs/samurai.nix { mkTccPkg = mkTccPkgWithSbase; };
-  dash = import ./pkgs/dash.nix { mkTccPkg = mkTccPkgWithSbase; };
+  mrsh = import ./pkgs/mrsh.nix { mkTccPkg = mkTccPkgWithSbase; };
   sdhcp = import ./pkgs/sdhcp.nix { mkTccPkg = mkTccPkgWithSbase; };
 }
