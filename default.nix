@@ -14,14 +14,13 @@ let
   bootMusl = boot.musl;
   mesccExtra = boot.mescc-tools-extra;
   kaemPkg = boot.kaem;
-  pdpmake = import ./pkgs/pdpmake.nix { inherit system bootMusl; tinyccCompiler = tccCompiler; tinyccLibs = tccLibs; };
-  buildTools = [ mesccExtra kaemPkg pdpmake ];
+  buildTools = [ mesccExtra kaemPkg ];
   mkTccPkg = import ./pkgs/mk-tcc-pkg.nix { inherit system buildTools bootMusl; tinyccCompiler = tccCompiler; tinyccLibs = tccLibs; };
   sbase = import ./pkgs/sbase.nix { inherit mkTccPkg; };
   mkTccPkgWithSbase = import ./pkgs/mk-tcc-pkg.nix { inherit system buildTools bootMusl; tinyccCompiler = tccCompiler; tinyccLibs = tccLibs; sbasePkg = sbase; };
 in
 {
-  inherit tccCompiler tccLibs bootMusl pdpmake mkTccPkg sbase;
+  inherit tccCompiler tccLibs bootMusl mkTccPkg sbase;
   ninebase = import ./pkgs/9base.nix { mkTccPkg = mkTccPkgWithSbase; };
   ubase = import ./pkgs/ubase.nix { mkTccPkg = mkTccPkgWithSbase; };
   qbe = import ./pkgs/qbe.nix { mkTccPkg = mkTccPkgWithSbase; };
