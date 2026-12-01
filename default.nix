@@ -1,61 +1,28 @@
-{
-  pkgs ? null,
-  bootstrap ? null,
-  system ? "x86_64-linux",
-}:
+{ pkgs ? null, system ? (if pkgs != null then pkgs.stdenv.hostPlatform.system else "x86_64-linux"), bootSrc ? null, ... }:
 let
-  sources = import ./lon.nix;
-  bootOverride = builtins.getEnv "LON_OVERRIDE_f_bootstrap";
-  parentDir = builtins.toString ./..;
-  hasLocalBootstrap =
-    parentDir != "/nix/store" && builtins.pathExists ../KISS-bootstrap/default.nix;
-
+  lonPath = ./lon.nix;
+  lonSources = if builtins.pathExists lonPath then import lonPath else { };
   bootSrcPath =
-    if bootstrap != null then
-      bootstrap
-    else if bootOverride != "" then
-      builtins.path { path = bootOverride; name = "f-bootstrap-override"; }
-    else if sources ? f_bootstrap then
-      sources.f_bootstrap
-    else if hasLocalBootstrap then
-      ../KISS-bootstrap
-    else
-      throw "F-pkgs cannot locate F-bootstrap (set LON_OVERRIDE_f_bootstrap or place ../KISS-bootstrap)";
-
-  bootScope =
-    if builtins.isAttrs bootSrcPath && bootSrcPath ? bootSrc then
-      bootSrcPath
-    else
-      import bootSrcPath {
-        inherit system;
-      };
-
+    if bootSrc != null then bootSrc
+    else if lonSources ? kiss_bootstrap then lonSources.kiss_bootstrap
+    else if lonSources ? f_bootstrap then lonSources.f_bootstrap
+    else /home/omen/Documents/KISS-bootstrap;
+  bootScope = if builtins.isAttrs bootSrcPath && bootSrcPath ? bootSrc then bootSrcPath else import bootSrcPath { inherit system; };
   boot = bootScope.bootSrc;
-
   tccCompiler = boot.tinycc-musl.compiler;
   tccLibs = boot.tinycc-musl.libs;
   bootMusl = boot.musl;
   mesccExtra = boot.mescc-tools-extra;
   kaemPkg = boot.kaem;
-  gnumakeMusl = boot.gnumake-musl;
-  buildTools = [ mesccExtra kaemPkg gnumakeMusl ];
-  mkTccPkg = import ./pkgs/mk-tcc-pkg.nix {
-    inherit system buildTools;
-    tinyccCompiler = tccCompiler;
-    tinyccLibs = tccLibs;
-    bootMusl = bootMusl;
-  };
+  pdpmake = import ./pkgs/pdpmake.nix { inherit system bootMusl mesccExtra; tinyccCompiler = tccCompiler; tinyccLibs = tccLibs; };
+  buildTools = [ mesccExtra kaemPkg pdpmake ];
+  mkTccPkg = import ./pkgs/mk-tcc-pkg.nix { inherit system buildTools bootMusl; tinyccCompiler = tccCompiler; tinyccLibs = tccLibs; };
   sbase = import ./pkgs/sbase.nix { inherit mkTccPkg; };
-  mkTccPkgWithSbase = import ./pkgs/mk-tcc-pkg.nix {
-    inherit system buildTools;
-    tinyccCompiler = tccCompiler;
-    tinyccLibs = tccLibs;
-    bootMusl = bootMusl;
-    sbasePkg = sbase;
-  };
+  mkTccPkgWithSbase = import ./pkgs/mk-tcc-pkg.nix { inherit system buildTools bootMusl; tinyccCompiler = tccCompiler; tinyccLibs = tccLibs; sbasePkg = sbase; };
 in
 {
-  inherit tccCompiler tccLibs bootMusl mkTccPkg sbase;
+  inherit tccCompiler tccLibs bootMusl pdpmake mkTccPkg sbase;
+  ninebase = import ./pkgs/9base.nix { mkTccPkg = mkTccPkgWithSbase; };
   ubase = import ./pkgs/ubase.nix { mkTccPkg = mkTccPkgWithSbase; };
   qbe = import ./pkgs/qbe.nix { mkTccPkg = mkTccPkgWithSbase; };
   cproc = import ./pkgs/cproc.nix { mkTccPkg = mkTccPkgWithSbase; };
