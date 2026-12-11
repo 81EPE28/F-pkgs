@@ -1,4 +1,4 @@
-{ pkgs ? import (import ./lon.nix).nixpkgs { system = "x86_64-linux"; } }:
+{ pkgs ? import (import ./lon.nix).nixpkgs { inherit system; }, system ? "x86_64-linux" }:
 let
   muslPkgs = pkgs.pkgsMusl;
   tccCompiler = pkgs.minimal-bootstrap.tinycc-musl.compiler;
