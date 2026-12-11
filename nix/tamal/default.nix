@@ -110,7 +110,7 @@ let
 			bootstrap-pkgs
 		else
 			import local-bootstrap-nixpkgs {
-				system = if builtins.isString system then system else builtins.currentSystem;
+				system = if builtins.isString system then system else "x86_64-linux";
 			};
 
 	inherit (pkgs) lib;

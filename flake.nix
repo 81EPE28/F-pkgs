@@ -4,7 +4,7 @@
   outputs =
     { self }:
     let
-      lon = import ./lon.nix;
+      lon = import ./nix/tamal { system = "x86_64-linux"; };
       pkgsBySystem = system: import lon.nixpkgs { inherit system; };
       fPkgsFor = system: import ./default.nix {
         inherit system;
@@ -18,8 +18,8 @@
     {
       packages = forAllSystems (system:
         let fp = fPkgsFor system; in {
-          default = fp.dash;
-          inherit (fp) sbase ubase qbe cproc samurai sdhcp tccCompiler tccLibs bootMusl;
+          default = fp.sdhcp;
+          inherit (fp) sbase sdhcp tccCompiler tccLibs bootMusl;
         }
       );
     };

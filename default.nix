@@ -1,13 +1,17 @@
-{ pkgs ? import (import ./lon.nix).nixpkgs { inherit system; }, system ? "x86_64-linux" }:
+{ pkgs ? import (import ./nix/tamal { inherit system; }).nixpkgs { inherit system; }, system ? "x86_64-linux" }:
 let
-  muslPkgs = pkgs.pkgsMusl;
   tccCompiler = pkgs.minimal-bootstrap.tinycc-musl.compiler;
   tccLibs = pkgs.minimal-bootstrap.tinycc-musl.libs;
   bootMusl = pkgs.minimal-bootstrap.musl;
+  mkTccPkg = import ./pkgs/mk-tcc-pkg.nix {
+    tinyccCompiler = tccCompiler;
+    tinyccLibs = tccLibs;
+    bootMusl = bootMusl;
+    buildTools = [ pkgs.gnumake pkgs.gnutar pkgs.gzip pkgs.bzip2 pkgs.xz ];
+    inherit system;
+  };
 in {
-  tccCompiler = tccCompiler;
-  tccLibs = tccLibs;
-  bootMusl = bootMusl;
-  sbase = muslPkgs.callPackage ./pkgs/sbase.nix { };
+  inherit tccCompiler tccLibs bootMusl mkTccPkg;
+  sbase = import ./pkgs/sbase.nix { inherit mkTccPkg; };
   sdhcp = pkgs.callPackage ./pkgs/sdhcp.nix { inherit tccCompiler tccLibs bootMusl; };
 }
