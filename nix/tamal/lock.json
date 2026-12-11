@@ -1,6 +1,7 @@
 {"v":"2.0.0"
 ,"i":{
 "nixpkgs":{"sn":"nixpkgs-src","kd":[1,{"ft":0,"ur":"https://github.com/NixOS/nixpkgs/archive/a349d4b3ce421fa2a68b233bf13609665ebf0884.tar.gz","ms":[],"ex":null}],"ha":{"al":0,"vl":"sha256-CiN1yJeCXmymj87irCF6TEvUCqZU7dRwN0C91bQ5t/Y="},"fv":"a349d4b3ce421fa2a68b233bf13609665ebf0884","ps":[]}
+,"f_bootstrap":{"sn":"f_bootstrap-src","kd":[1,{"ft":0,"ur":"https://github.com/81EPE28/F-bootstrap/archive/df30735dd14b5568dc98c7c94f43b741ab14792c.tar.gz","ms":[],"ex":null}],"ha":{"al":0,"vl":"sha256-G0tfjqid58RzBsR4IDzmz6FY/CaZ4QpkACO2AJrvau4="},"fv":"df30735dd14b5568dc98c7c94f43b741ab14792c","ps":[]}
 }
 ,"p":{}
 }

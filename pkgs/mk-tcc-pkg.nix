@@ -33,15 +33,20 @@ builtins.derivation {
     ''
       set -e
       work="$PWD/work"
+      ${tccBase} "${shimDir}/mkdir.c" -o "$PWD/mkdir"
+      "$PWD/mkdir" -p "$PWD/bootbin" "$work/src" "$out"
+      ${tccBase} "${shimDir}/mv.c" -o "$PWD/bootbin/mv"
+      "$PWD/bootbin/mv" "$PWD/mkdir" "$PWD/bootbin/mkdir"
+      export PATH="$PWD/bootbin:${builtins.concatStringsSep ":" toolBinPaths}"
+      mkdir -p "$work/bin"
+      for s in mkdir mv cp chmod ln copy_tree find sed dirname cat; do
+        ${tccBase} "${shimDir}/$s.c" -o "$work/bin/$s"
+      done
       export PATH="$work/bin:${builtins.concatStringsSep ":" toolBinPaths}"
-      mkdir -p "$work/bin" "$work/src" "$out"
       cp "${builderBin}" "$work/bin/sh" && chmod 755 "$work/bin/sh"
       printf '%s\n' '#!/bin/sh' 'exec ${tccBase} "$@"' > "$work/bin/cc"
       printf '#!/bin/sh\nexit 0\n' > "$work/bin/ranlib"
       chmod 755 "$work/bin/cc" "$work/bin/ranlib"
-      for s in ln cp copy_tree find sed dirname cat; do
-        ${tccBase} "${shimDir}/$s.c" -o "$work/bin/$s"
-      done
       export CC="$work/bin/cc"
       export LD="$work/bin/cc"
       export AR="${tinyccCompiler}/bin/tcc -ar"
