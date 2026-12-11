@@ -8,6 +8,6 @@ stdenvNoCC.mkDerivation {
   };
   nativeBuildInputs = [ tccCompiler ];
   buildInputs = [ bootMusl tccLibs ];
-  buildPhase = "tcc -B/lib -B/lib/tcc -I/include -I/include -L/lib -L/lib -static -o sdhcp sdhcp.c util/*.c";
+  buildPhase = "tcc -B${bootMusl}/lib -B${tccLibs}/lib/tcc -I${bootMusl}/include -I${tccLibs}/include -L${bootMusl}/lib -L${tccLibs}/lib -static -o sdhcp sdhcp.c util/*.c";
   installPhase = "mkdir -p $out/bin && cp sdhcp $out/bin/sdhcp";
 }
