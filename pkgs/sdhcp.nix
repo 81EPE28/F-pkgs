@@ -1,12 +1,13 @@
-{ mkTccPkg }:
-mkTccPkg {
+{ stdenvNoCC, fetchurl, tccCompiler, tccLibs, bootMusl }:
+stdenvNoCC.mkDerivation {
   pname = "sdhcp";
-  version = "0.1-unstable-2018-11-22";
-  src = builtins.fetchGit {
-    url = "https://git.2f30.org/sdhcp";
-    rev = "8455fd2d090bd9b227340c30c92c6aa13302c91a";
+  version = "0.1";
+  src = fetchurl {
+    url = "https://dl.2f30.org/releases/sdhcp-0.1.tar.gz";
+    hash = "sha256-COQ/PVQPYrqbSnJ3T+45B02B8nKVXITdKD2Puu9E3u0=";
   };
-  extraMakeFlags = [
-    "RANLIB=true"
-  ];
+  nativeBuildInputs = [ tccCompiler ];
+  buildInputs = [ bootMusl tccLibs ];
+  buildPhase = "tcc -B/lib -I/include -I/include -L/lib -L/lib -static -o sdhcp sdhcp.c util/*.c";
+  installPhase = "mkdir -p $out/bin && cp sdhcp $out/bin/sdhcp";
 }
