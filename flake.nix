@@ -19,6 +19,7 @@
         let fp = fPkgsFor system; in {
           default = fp.sbase;
           inherit (fp) sbase sdhcp perp sinit tccCompiler tccLibs bootMusl;
+          inherit (fp) sbase sdhcp perp tccCompiler tccLibs bootMusl;
         }
       );
     };

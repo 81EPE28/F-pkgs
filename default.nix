@@ -14,6 +14,6 @@ in {
   inherit tccCompiler tccLibs bootMusl mkTccPkg;
   sbase = import ./pkgs/sbase.nix { inherit mkTccPkg; };
   sdhcp = pkgs.callPackage ./pkgs/sdhcp.nix { inherit tccCompiler tccLibs bootMusl; };
-  perp = pkgs.callPackage ./perp.nix {};
   sinit = import ./pkgs/sinit.nix { inherit mkTccPkg; gnumake = pkgs.gnumake; };
+  perp = pkgs.callPackage ./pkgs/perp.nix { inherit tccCompiler tccLibs bootMusl; };
 }
