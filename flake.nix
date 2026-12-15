@@ -6,6 +6,9 @@
     f-bootstrap = {
       url = "git+file:///home/omen/Documents/Fshix/F-bootstrap?ref=main";
     };
+    neu-nix = {
+      url = "git+file:///home/omen/Documents/Fshix/neu-nix";
+    };
     perp-src = {
       url = "http://b0llix.net/perp/distfiles/perp-2.07.tar.gz";
       flake = false;
@@ -23,6 +26,7 @@
   outputs =
     inputs@{
       nixpkgs,
+      neu-nix,
       perp-src,
       blake3-c-src,
       atinout-src,
@@ -42,6 +46,26 @@
           }) systems
         );
       optionalInput = name: if builtins.hasAttr name inputs then inputs.${name} else null;
+      localOasisSrc =
+        rel:
+        let
+          p = /. + "/home/omen/Documents/Fshix/oasis/pkg/${rel}";
+        in
+        if builtins.pathExists p then p else null;
+      selectedNeuPkgs = [
+        "hevel"
+        "neuswc"
+        "neuwld"
+        "neuwm"
+        "klatka"
+        "neuipc"
+        "neumenu"
+        "mojito"
+        "hst"
+        "hack"
+        "swiv"
+        "wawa"
+      ];
       mkForSystem =
         system: extraArgs:
         let
@@ -82,16 +106,16 @@
           bearsslSrc = optionalInput "bearssl-src";
           pcreSrc = optionalInput "pcre-src";
           lpegSrc = optionalInput "lpeg-src";
-          dnssecRrSrc = optionalInput "dnssec-rr-src";
+          dnssecRrSrc = localOasisSrc "dnssec-rr/src";
           awkSrc = optionalInput "awk-src";
-          fspecSyncSrc = optionalInput "fspec-sync-src";
+          fspecSyncSrc = localOasisSrc "fspec-sync/src";
           syslogdSrc = optionalInput "syslogd-src";
-          hotplugdSrc = optionalInput "hotplugd-src";
-          skeletonSrc = optionalInput "skeleton-src";
-          veloxSrc = optionalInput "velox-src";
-          libtlsBearsslSrc = optionalInput "libtls-bearssl-src";
-          x509certSrc = optionalInput "x509cert-src";
-          wldSrc = optionalInput "wld-src";
+          hotplugdSrc = localOasisSrc "hotplugd/src";
+          skeletonSrc = localOasisSrc "skeleton";
+          veloxSrc = localOasisSrc "velox/src";
+          libtlsBearsslSrc = localOasisSrc "libtls-bearssl/src";
+          x509certSrc = localOasisSrc "x509cert/src";
+          wldSrc = localOasisSrc "wld/src";
           linuxHeadersSrc = optionalInput "linux-headers-src";
           netbsdCursesSrc = optionalInput "netbsd-curses-src";
           libjpegTurboSrc = optionalInput "libjpeg-turbo-src";
@@ -102,7 +126,7 @@
           theSilverSearcherSrc = optionalInput "the-silver-searcher-src";
           uBootSrc = optionalInput "u-boot-src";
           usbidsSrc = optionalInput "usbids-src";
-          wl9Src = optionalInput "wl9-src";
+          wl9Src = localOasisSrc "wl9/src";
         } // extraArgs);
     in
     {
@@ -113,7 +137,14 @@
         let
           fp = mkForSystem system { };
           pkgs = import nixpkgs { inherit system; };
-          pkgAttrs = builtins.removeAttrs fp [ "mkPkg" ];
+          neuAll = neu-nix.packages.${system} or { };
+          neuSelected = builtins.listToAttrs (
+            map (name: {
+              inherit name;
+              value = neuAll.${name};
+            }) (builtins.filter (name: builtins.hasAttr name neuAll) selectedNeuPkgs)
+          );
+          pkgAttrs = builtins.removeAttrs fp [ "mkPkg" ] // neuSelected;
           activePkgs = builtins.attrValues pkgAttrs;
         in
         pkgAttrs
