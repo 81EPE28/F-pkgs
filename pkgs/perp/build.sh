@@ -35,7 +35,11 @@ for p in ${PATCHES:-}; do
   [ -n "$p" ] && patch -p1 < "$p"
 done
 
-base_cflags="-O2 -std=c99 -D_GNU_SOURCE -Ilasagna -I$work/gen ${CFLAGS:-}"
+inc_flags="-Ilasagna -I$work/gen"
+for sub in $(find lasagna -mindepth 1 -type d | sort); do
+  inc_flags="$inc_flags -I$sub"
+done
+base_cflags="-O2 -std=c99 -D_GNU_SOURCE $inc_flags ${CFLAGS:-}"
 
 $CC $base_cflags lasagna/outvec/mk_outvec.c -o "$work/gen/mk_outvec"
 $CC $base_cflags lasagna/rlimit/mk_rlimit.c -o "$work/gen/mk_rlimit"
@@ -47,7 +51,7 @@ $CC $base_cflags lasagna/sysstr/mksysstr.c -o "$work/gen/mksysstr"
 "$work/gen/mksysstr" signo > "$work/gen/sysstr_signo.c.in"
 
 objs=""
-for f in $(find lasagna -name '*.c' ! -name 'mk_*.c' ! -name 'mksysstr.c' | sort); do
+for f in $(find lasagna -name '*.c' ! -name 'mk_*.c' ! -name 'mksysstr.c' ! -name 'iobuf_getnets.c' ! -name 'iobuf_getrec.c' | sort); do
   rel="${f%.c}.o"
   obj="$work/objs/$rel"
   mkdir -p "$(dirname "$obj")"
