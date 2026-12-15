@@ -21,7 +21,7 @@
   };
 
   outputs =
-    {
+    inputs@{
       nixpkgs,
       perp-src,
       blake3-c-src,
@@ -41,6 +41,7 @@
             value = f system;
           }) systems
         );
+      optionalInput = name: if builtins.hasAttr name inputs then inputs.${name} else null;
       mkForSystem =
         system: extraArgs:
         let
@@ -78,6 +79,30 @@
           perpSrc = perp-src;
           blake3Src = blake3-c-src;
           atinoutSrc = atinout-src;
+          bearsslSrc = optionalInput "bearssl-src";
+          pcreSrc = optionalInput "pcre-src";
+          lpegSrc = optionalInput "lpeg-src";
+          dnssecRrSrc = optionalInput "dnssec-rr-src";
+          awkSrc = optionalInput "awk-src";
+          fspecSyncSrc = optionalInput "fspec-sync-src";
+          syslogdSrc = optionalInput "syslogd-src";
+          hotplugdSrc = optionalInput "hotplugd-src";
+          skeletonSrc = optionalInput "skeleton-src";
+          veloxSrc = optionalInput "velox-src";
+          libtlsBearsslSrc = optionalInput "libtls-bearssl-src";
+          x509certSrc = optionalInput "x509cert-src";
+          wldSrc = optionalInput "wld-src";
+          linuxHeadersSrc = optionalInput "linux-headers-src";
+          netbsdCursesSrc = optionalInput "netbsd-curses-src";
+          libjpegTurboSrc = optionalInput "libjpeg-turbo-src";
+          adobeSourceFontsSrc = optionalInput "adobe-source-fonts-src";
+          elftoolchainSrc = optionalInput "elftoolchain-src";
+          netsurfSrc = optionalInput "netsurf-src";
+          terminusFontSrc = optionalInput "terminus-font-src";
+          theSilverSearcherSrc = optionalInput "the-silver-searcher-src";
+          uBootSrc = optionalInput "u-boot-src";
+          usbidsSrc = optionalInput "usbids-src";
+          wl9Src = optionalInput "wl9-src";
         } // extraArgs);
     in
     {
@@ -88,16 +113,14 @@
         let
           fp = mkForSystem system { };
           pkgs = import nixpkgs { inherit system; };
+          pkgAttrs = builtins.removeAttrs fp [ "mkPkg" ];
+          activePkgs = builtins.attrValues pkgAttrs;
         in
-        {
-          inherit (fp) perp blake3-c atinout;
+        pkgAttrs
+        // {
           default = pkgs.symlinkJoin {
             name = "f-pkgs-tcc";
-            paths = [
-              fp.perp
-              fp.blake3-c
-              fp.atinout
-            ];
+            paths = activePkgs;
           };
         }
       );
