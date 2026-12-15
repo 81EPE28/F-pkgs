@@ -4,6 +4,8 @@
   perpSrc,
   perpPatches ? [ ],
   blake3Src,
+  atinoutSrc ? null,
+  atinoutPatches ? [ ],
 }:
 let
   mkPkg = import ./pkgs/mk-pkg.nix ({ inherit system; } // mkPkgArgs);
@@ -24,4 +26,12 @@ in {
     src = blake3Src;
     buildScript = ./pkgs/blake3-c/build.sh;
   };
-}
+} // (if atinoutSrc != null then {
+  atinout = mkPkg {
+    pname = "atinout";
+    version = "0.9.1";
+    src = atinoutSrc;
+    patches = atinoutPatches;
+    buildScript = ./pkgs/atinout/build.sh;
+  };
+} else { })
