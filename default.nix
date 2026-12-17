@@ -6,6 +6,10 @@
   blake3Src,
   atinoutSrc ? null,
   atinoutPatches ? [ ],
+  sbaseSrc ? null,
+  sbasePatches ? [ ],
+  ubaseSrc ? null,
+  ubasePatches ? [ ],
   bearsslSrc ? null,
   bearsslPatches ? [ ],
   pcreSrc ? null,
@@ -81,6 +85,22 @@ in {
     src = atinoutSrc;
     patches = atinoutPatches;
     buildScript = ./pkgs/atinout/build.sh;
+  };
+} else { }) // (if sbaseSrc != null then {
+  sbase = mkPkg {
+    pname = "sbase";
+    version = "unstable";
+    src = sbaseSrc;
+    patches = sbasePatches;
+    buildScript = ./pkgs/sbase/build.sh;
+  };
+} else { }) // (if ubaseSrc != null then {
+  ubase = mkPkg {
+    pname = "ubase";
+    version = "unstable";
+    src = ubaseSrc;
+    patches = ubasePatches;
+    buildScript = ./pkgs/ubase/build.sh;
   };
 } else { }) // (if bearsslSrc != null then {
   bearssl = mkPkg {

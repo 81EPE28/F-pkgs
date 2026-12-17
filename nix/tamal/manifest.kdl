@@ -1,0 +1,33 @@
+version "2.0.0"
+inputs {
+	nixpkgs {
+		archive {
+			url "https://github.com/NixOS/nixpkgs/archive/{{fresh_value}}.tar.gz"
+		}
+		hash algorithm=SHA-256
+		fresh-cmd {
+			$ git ls-remote "https://github.com/NixOS/nixpkgs.git" --refs "refs/heads/nixos-unstable"
+			| cut -f1
+		}
+	}
+	sbase {
+		git {
+			repository "git://git.suckless.org/sbase"
+			branch "master"
+		}
+		hash algorithm=SHA-256
+		fresh-cmd {
+			$ git ls-remote "git://git.suckless.org/sbase" HEAD | cut -f1
+		}
+	}
+	ubase {
+		git {
+			repository "git://git.suckless.org/ubase"
+			branch "master"
+		}
+		hash algorithm=SHA-256
+		fresh-cmd {
+			$ git ls-remote "git://git.suckless.org/ubase" HEAD | cut -f1
+		}
+	}
+}

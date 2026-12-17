@@ -1,0 +1,8 @@
+{"v":"2.0.0"
+,"i":{
+"nixpkgs":{"sn":"nixpkgs-src","kd":[1,{"ft":0,"ur":"https://github.com/NixOS/nixpkgs/archive/23bf3288d87fd6d46b0f2ef6e7050b770839f5d6.tar.gz","ms":[],"ex":null}],"ha":{"al":0,"vl":"sha256-NxW4dvb9hbBje56jymYsBWiG0ychvcbDJknuLDnO7zE="},"fv":"23bf3288d87fd6d46b0f2ef6e7050b770839f5d6","ps":[]}
+,"sbase":{"sn":"sbase-src","kd":[2,{"ft":0,"rp":"git://git.suckless.org/sbase","ms":[],"rf":[1,"master"],"dt":"2026-05-25T09:04:36+02:00","sm":false,"lf":false,"rv":"c546c3a5724c81cee9a11d816a38ccdf17472129"}],"ha":{"al":0,"vl":"sha256-B6NHmaKvp/PtQaUtOmLOt8mKe2+jklNA95h48ECv/Iw="},"fv":"c546c3a5724c81cee9a11d816a38ccdf17472129\tHEAD","ps":[]}
+,"ubase":{"sn":"ubase-src","kd":[2,{"ft":0,"rp":"git://git.suckless.org/ubase","ms":[],"rf":[1,"master"],"dt":"2025-12-30T12:37:01+01:00","sm":false,"lf":false,"rv":"e8249b49ca3e02032dece5e0cdac3d236667a6d9"}],"ha":{"al":0,"vl":"sha256-/XwDmhIBjISUyS1hBMcfBe5i4ISKj6sJTGb4lYfJqO0="},"fv":"e8249b49ca3e02032dece5e0cdac3d236667a6d9\tHEAD","ps":[]}
+}
+,"p":{}
+}
