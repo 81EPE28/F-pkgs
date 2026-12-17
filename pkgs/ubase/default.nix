@@ -1,14 +1,12 @@
 {
   mkPkg,
   ubaseSrc,
-  mkPkgArgs ? { },
+  ubasePatches ? [ ],
 }:
-mkPkg (
-  {
-    pname = "ubase";
-    version = "unstable";
-    src = ubaseSrc;
-    buildScript = ./build.sh;
-  }
-  // mkPkgArgs
-)
+mkPkg {
+  pname = "ubase";
+  version = "unstable";
+  src = ubaseSrc;
+  patches = ubasePatches;
+  buildScript = ./build.sh;
+}
