@@ -69,6 +69,11 @@
       mkForSystem =
         system: extraArgs:
         let
+          pkgs = import nixpkgs { inherit system; };
+          tamal = import ./nix/tamal {
+            inherit system;
+            bootstrap-pkgs = pkgs;
+          };
           localTcc = /. + "/nix/store/55gf9wr64zc3891fc1p5wrx6ay1clsll-tinycc-musl-unstable-2025-12-03-compiler";
           localMusl = /. + "/nix/store/jzhbfvdalclia97i0d9sdlxj1y3jn20j-musl-1.2.6";
           localTccLib = /. + "/nix/store/zk4iblyjasc10b5z93ppf3b0wxp7cin0-tcc-lib";
@@ -103,6 +108,8 @@
           perpSrc = perp-src;
           blake3Src = blake3-c-src;
           atinoutSrc = atinout-src;
+          sbaseSrc = tamal.sbase or (optionalInput "sbase-src");
+          ubaseSrc = tamal.ubase or (optionalInput "ubase-src");
           bearsslSrc = optionalInput "bearssl-src";
           pcreSrc = optionalInput "pcre-src";
           lpegSrc = optionalInput "lpeg-src";
