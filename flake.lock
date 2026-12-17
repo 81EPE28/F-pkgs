@@ -42,7 +42,41 @@
         "url": "file:///home/omen/Documents/Fshix/F-bootstrap"
       }
     },
+    "neu-nix": {
+      "inputs": {
+        "nixpkgs": "nixpkgs"
+      },
+      "locked": {
+        "lastModified": 1796618566,
+        "narHash": "sha256-uv2xqolOsMz/1EKqPPGvQkyp3+iwq89UolON9nlfoTk=",
+        "ref": "refs/heads/main",
+        "rev": "143a490e8f169a77d8d6424f92d275926057cab2",
+        "revCount": 178,
+        "type": "git",
+        "url": "file:///home/omen/Documents/Fshix/NOT-Fshix/neu-nix"
+      },
+      "original": {
+        "type": "git",
+        "url": "file:///home/omen/Documents/Fshix/NOT-Fshix/neu-nix"
+      }
+    },
     "nixpkgs": {
+      "locked": {
+        "lastModified": 1790822859,
+        "narHash": "sha256-69xHQhAeMAD2wDXO7T2pcOZIF9Sga2W+JkmY2a11Ops=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "c59305bab2065cfecc4944690d9eedbb56f3a9fa",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "nixpkgs_2": {
       "locked": {
         "lastModified": 1796840808,
         "narHash": "sha256-CiN1yJeCXmymj87irCF6TEvUCqZU7dRwN0C91bQ5t/Y=",
@@ -76,7 +110,8 @@
         "atinout-src": "atinout-src",
         "blake3-c-src": "blake3-c-src",
         "f-bootstrap": "f-bootstrap",
-        "nixpkgs": "nixpkgs",
+        "neu-nix": "neu-nix",
+        "nixpkgs": "nixpkgs_2",
         "perp-src": "perp-src"
       }
     }

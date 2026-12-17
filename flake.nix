@@ -7,7 +7,7 @@
       url = "git+file:///home/omen/Documents/Fshix/F-bootstrap?ref=main";
     };
     neu-nix = {
-      url = "git+file:///home/omen/Documents/Fshix/neu-nix";
+      url = "git+file:///home/omen/Documents/Fshix/NOT-Fshix/neu-nix";
     };
     perp-src = {
       url = "http://b0llix.net/perp/distfiles/perp-2.07.tar.gz";
